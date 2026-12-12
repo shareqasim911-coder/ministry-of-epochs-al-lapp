@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and atlas preferences isolated per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified account email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Profile avatar URL."
+        },
+        "preferredMapTheme": {
+          "type": "string",
+          "enum": ["atlas", "parchment", "midnight"],
+          "description": "Preferred interactive world map theme."
+        },
+        "preferredContinent": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Default continent focus."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "preferredMapTheme", "createdAt", "updatedAt"]
+    },
+    "SavedArticle": {
+      "title": "SavedArticle",
+      "description": "Article or documentary note bookmarked by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "articleId", "title", "url", "category", "createdAt"]
+    },
+    "FavoriteCountry": {
+      "title": "FavoriteCountry",
+      "description": "Country bookmarked from the interactive World Atlas.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "countryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "countryCode", "countryName", "region", "createdAt"]
+    },
+    "BookmarkedEvent": {
+      "title": "BookmarkedEvent",
+      "description": "Historical timeline event bookmarked by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "era": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "yearLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "eventId", "title", "era", "yearLabel", "createdAt"]
+    },
+    "SavedComparison": {
+      "title": "SavedComparison",
+      "description": "Saved multi-country comparison set.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "countryCodes": {
+          "type": "array",
+          "description": "Bounded list of 2 to 4 ISO country codes."
+        },
+        "indicators": {
+          "type": "array",
+          "description": "Bounded list of up to 10 World Bank indicator keys."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "countryCodes", "indicators", "createdAt", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed educational quiz score record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "scholar"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["standard", "daily", "map"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "category", "difficulty", "score", "total", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile containing verified email and preferences."
+    },
+    "/users/{userId}/savedArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/SavedArticle" },
+      "description": "User's bookmarked Ministry of Epochs articles and documentaries."
+    },
+    "/users/{userId}/favoriteCountries/{countryCode}": {
+      "schema": { "$ref": "#/entities/FavoriteCountry" },
+      "description": "User's favorite countries saved from the World Atlas."
+    },
+    "/users/{userId}/bookmarkedEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/BookmarkedEvent" },
+      "description": "User's bookmarked historical timeline events."
+    },
+    "/users/{userId}/savedComparisons/{comparisonId}": {
+      "schema": { "$ref": "#/entities/SavedComparison" },
+      "description": "User's saved multi-country comparison configurations."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "User's completed quiz and daily challenge score history."
+    }
+  }
+}

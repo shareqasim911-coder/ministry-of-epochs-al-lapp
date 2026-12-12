@@ -11,7 +11,7 @@ export const ContactScreen: React.FC = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback ignored if clipboard unavailable
+      // Clipboard fallback ignored
     }
   };
 
@@ -48,29 +48,27 @@ export const ContactScreen: React.FC = () => {
 
   return (
     <div className="space-y-10">
-      {/* Screen Header */}
-      <section className="border-b border-white/10 pb-6 space-y-2 max-w-2xl">
-        <p className="text-xs font-medium text-[#D4AF37]">Get in Touch</p>
-        <h1 className="font-serif-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F2EB]">
+      <section className="border-b border-slate-200 pb-6 space-y-2 max-w-2xl">
+        <p className="text-xs font-semibold text-[#B5851F]">Get in Touch</p>
+        <h1 className="font-serif-editorial text-3xl sm:text-5xl font-bold text-[#07142B]">
           Contact
         </h1>
-        <p className="text-sm sm:text-base text-[#C8C2B4] leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
           For corrections, research suggestions, collaborations or questions about an episode, contact {BRAND_INFO.name} using the verified channels below.
         </p>
       </section>
 
-      {/* Primary Email Card */}
-      <section className="rounded-3xl border border-[#D4AF37]/30 bg-gradient-to-b from-[#0D1B35] to-[#071124] p-6 sm:p-8">
+      <section className="rounded-3xl bg-[#07142B] text-white p-6 sm:p-8 border border-[#D4AF37]/25 shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#E7C86E]">
               <Mail className="w-4 h-4" aria-hidden="true" />
               <span>Direct Channel Email</span>
             </div>
-            <h2 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#F5F2EB] break-all">
+            <h2 className="font-serif-editorial text-2xl sm:text-3xl font-bold break-all">
               {BRAND_LINKS.email}
             </h2>
-            <p className="text-sm text-[#C8C2B4]">
+            <p className="text-sm text-slate-300">
               Official correspondence address listed on ministryofepochs.wordpress.com/contact/
             </p>
           </div>
@@ -78,7 +76,7 @@ export const ContactScreen: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href={`mailto:${BRAND_LINKS.email}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-3 min-h-[44px] text-sm font-semibold text-[#040914] hover:bg-[#E7C86E] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-3 min-h-[44px] text-sm font-semibold text-[#07142B] hover:bg-[#E7C86E] transition-colors"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
               <span>Email the Channel</span>
@@ -87,7 +85,7 @@ export const ContactScreen: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0C1930] px-4 py-3 min-h-[44px] text-sm font-medium text-[#F5F2EB] hover:border-[#D4AF37]/50 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#142F5C] px-4 py-3 min-h-[44px] text-sm font-medium text-white hover:border-[#D4AF37]"
             >
               {copied ? (
                 <>
@@ -96,7 +94,7 @@ export const ContactScreen: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-[#8B98B0]" aria-hidden="true" />
+                  <Copy className="w-4 h-4 text-slate-300" aria-hidden="true" />
                   <span>Copy Address</span>
                 </>
               )}
@@ -105,12 +103,11 @@ export const ContactScreen: React.FC = () => {
         </div>
       </section>
 
-      {/* Official Website & Social Profiles */}
       <section aria-labelledby="official-links-heading" className="space-y-4">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2
             id="official-links-heading"
-            className="font-serif-editorial text-2xl font-bold text-[#F5F2EB]"
+            className="font-serif-editorial text-2xl font-bold text-[#07142B]"
           >
             Official Website & Social Channels
           </h2>
@@ -118,7 +115,7 @@ export const ContactScreen: React.FC = () => {
             href={BRAND_LINKS.wordpressContact}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#E7C86E] hover:text-[#F5F2EB] min-h-[44px] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#142F5C] hover:text-[#B5851F] min-h-[44px]"
           >
             <span>WordPress Contact Page</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -134,24 +131,24 @@ export const ContactScreen: React.FC = () => {
                 href={channel.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start justify-between gap-4 rounded-2xl border border-white/10 bg-[#0C1930] p-5 hover:border-[#D4AF37]/45 hover:bg-[#10203C] transition-colors min-h-[104px]"
+                className="group flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-[#C99A2E] transition-colors min-h-[104px]"
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                    <h3 className="font-serif-editorial text-xl font-bold text-[#F5F2EB]">
+                    <Icon className="w-4 h-4 text-[#B5851F] shrink-0" aria-hidden="true" />
+                    <h3 className="font-serif-editorial text-xl font-bold text-[#07142B]">
                       {channel.name}
                     </h3>
                   </div>
-                  <p className="text-sm font-medium text-[#E7C86E] truncate">
+                  <p className="text-sm font-semibold text-[#142F5C] truncate">
                     {channel.handle}
                   </p>
-                  <p className="text-xs sm:text-sm text-[#C8C2B4] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {channel.description}
                   </p>
                 </div>
                 <ExternalLink
-                  className="w-4 h-4 text-[#8B98B0] group-hover:text-[#E7C86E] shrink-0 mt-1"
+                  className="w-4 h-4 text-slate-400 group-hover:text-[#07142B] shrink-0 mt-1"
                   aria-hidden="true"
                 />
               </a>

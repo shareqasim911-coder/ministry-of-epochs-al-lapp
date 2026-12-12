@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isExcludedCountry(code) {
+      return code.upper() in ['ISR', '376', 'ISRAEL'];
+    }
+
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredMapTheme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferredMapTheme', 'preferredContinent', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.preferredMapTheme in ['atlas', 'parchment', 'midnight']
+        && (!('preferredContinent' in data) || (data.preferredContinent is string && data.preferredContinent.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedArticle(data, articleId) {
+      return data.keys().hasAll(['ownerId', 'articleId', 'title', 'url', 'category', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'articleId', 'title', 'url', 'category', 'notes', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.articleId is string && data.articleId == articleId && isValidId(data.articleId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 512 && data.url.matches('^https://.*')
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFavoriteCountry(data, countryCode) {
+      return data.keys().hasAll(['ownerId', 'countryCode', 'countryName', 'region', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'countryCode', 'countryName', 'region', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.countryCode is string && data.countryCode == countryCode
+        && data.countryCode.size() >= 2 && data.countryCode.size() <= 16 && data.countryCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && !isExcludedCountry(data.countryCode)
+        && data.countryName is string && data.countryName.size() >= 1 && data.countryName.size() <= 120
+        && !isExcludedCountry(data.countryName)
+        && data.region is string && data.region.size() >= 1 && data.region.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBookmarkedEvent(data, eventId) {
+      return data.keys().hasAll(['ownerId', 'eventId', 'title', 'era', 'yearLabel', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'eventId', 'title', 'era', 'yearLabel', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.eventId is string && data.eventId == eventId && isValidId(data.eventId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.era is string && data.era.size() >= 1 && data.era.size() <= 80
+        && data.yearLabel is string && data.yearLabel.size() >= 1 && data.yearLabel.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedComparison(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'countryCodes', 'indicators', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'countryCodes', 'indicators', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.countryCodes is list && data.countryCodes.size() >= 2 && data.countryCodes.size() <= 4
+        && data.countryCodes[0] is string && data.countryCodes[1] is string
+        && !data.countryCodes.hasAny(['ISR', '376', 'isr', 'Isr', 'Israel'])
+        && data.indicators is list && data.indicators.size() >= 1 && data.indicators.size() <= 10
+        && data.indicators[0] is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizResult(data) {
+      return data.keys().hasAll(['ownerId', 'category', 'difficulty', 'score', 'total', 'mode', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'category', 'difficulty', 'score', 'total', 'mode', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.difficulty in ['beginner', 'intermediate', 'scholar']
+        && data.score is int && data.score >= 0
+        && data.total is int && data.total >= 1 && data.total <= 50
+        && data.score <= data.total
+        && data.mode in ['standard', 'daily', 'map']
+        && data.createdAt is timestamp;
+    }
+
+    // /users/{userId} — Strict PII Isolation, No Blanket List Queries
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredMapTheme', 'preferredContinent', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcollection: savedArticles
+      match /savedArticles/{articleId} {
+        allow get: if isValidId(userId) && isValidId(articleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(articleId)
+          && isOwner(userId)
+          && isValidSavedArticle(incoming(), articleId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(articleId)
+          && isOwner(userId)
+          && isValidSavedArticle(incoming(), articleId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().articleId == existing().articleId
+          && incoming().title == existing().title
+          && incoming().url == existing().url
+          && incoming().category == existing().category
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['notes'])
+          && parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(articleId) && isOwner(userId);
+      }
+
+      // Subcollection: favoriteCountries
+      match /favoriteCountries/{countryCode} {
+        allow get: if isValidId(userId) && isValidId(countryCode) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(countryCode)
+          && isOwner(userId)
+          && isValidFavoriteCountry(incoming(), countryCode)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(countryCode) && isOwner(userId);
+      }
+
+      // Subcollection: bookmarkedEvents
+      match /bookmarkedEvents/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(eventId)
+          && isOwner(userId)
+          && isValidBookmarkedEvent(incoming(), eventId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+      }
+
+      // Subcollection: savedComparisons
+      match /savedComparisons/{comparisonId} {
+        allow get: if isValidId(userId) && isValidId(comparisonId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(comparisonId)
+          && isOwner(userId)
+          && isValidSavedComparison(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(comparisonId)
+          && isOwner(userId)
+          && isValidSavedComparison(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'countryCodes', 'indicators', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(comparisonId) && isOwner(userId);
+      }
+
+      // Subcollection: quizResults
+      match /quizResults/{resultId} {
+        allow get: if isValidId(userId) && isValidId(resultId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(resultId)
+          && isOwner(userId)
+          && isValidQuizResult(incoming())
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(resultId) && isOwner(userId);
+      }
+    }
+  }
+}

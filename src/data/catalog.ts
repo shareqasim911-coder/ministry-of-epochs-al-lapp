@@ -75,6 +75,7 @@ export interface CatalogEntry {
   shortTitle: string;
   url: string;
   excerpt: string;
+  featuredImage?: string;
   categories: string[];
   ytId: string;
   ytUrl: string;

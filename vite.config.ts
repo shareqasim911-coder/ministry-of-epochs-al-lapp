@@ -27,8 +27,8 @@ export default defineConfig(() => {
           short_name: 'Epochs',
           description:
             'The world is stranger than you think. Documentaries, Shorts, and companion research on history, geopolitics, and borders.',
-          theme_color: '#071124',
-          background_color: '#040914',
+          theme_color: '#07142B',
+          background_color: '#F7F8FA',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -56,6 +56,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          navigateFallbackDenylist: [/^\/api\//],
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           runtimeCaching: [
             {
@@ -103,7 +105,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
@@ -116,8 +118,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -125,9 +127,31 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'firebase';
+            }
+            if (id.includes('node_modules/@vis.gl/react-google-maps')) {
+              return 'maps';
+            }
+            if (
+              id.includes('node_modules/d3') ||
+              id.includes('node_modules/topojson-client') ||
+              id.includes('node_modules/world-atlas')
+            ) {
+              return 'atlas';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
