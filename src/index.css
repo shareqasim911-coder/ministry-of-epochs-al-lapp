@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-obsidian: #040914;
+    --bg-navy: #071124;
+    --bg-surface: #0d1b35;
+    --bg-elevated: #132544;
+    --accent-gold: #d4af37;
+    --accent-gold-soft: #e7c86e;
+    --accent-red: #a8242c;
+    --text-ivory: #f5f2eb;
+    --text-parchment: #c8c2b4;
+    --text-muted: #8b98b0;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-serif-editorial {
+    font-family: "Cormorant Garamond", Georgia, Cambria, serif;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle horizontal scrollbar hiding for filter rails on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

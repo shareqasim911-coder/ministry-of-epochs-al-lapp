@@ -1,0 +1,6 @@
+{
+  "name": "Ministry of Epochs",
+  "description": "The world is stranger than you think. Official mobile-first digital media application for Ministry of Epochs — exploring world history, geopolitics, borders, and maps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
